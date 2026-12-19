@@ -4,7 +4,7 @@
 
 ## 書き出す
 
-どのマシンで実行するかは `AGENTS.md` の「検証方法」に従う。GitHub Actions の `app-store-screenshots` workflow で書き出す時は次のとおり。
+macOS アプリのテストとして実行するため、開発マシンでは実行せず、GitHub Actions の `app-store-screenshots` workflow で書き出す。owner の知らない macOS アプリのビルド・実行を作業用の Mac で走らせないため (`AGENTS.md`「検証方法」)。
 
 ```sh
 gh workflow run app-store-screenshots.yml --ref <ブランチ>
