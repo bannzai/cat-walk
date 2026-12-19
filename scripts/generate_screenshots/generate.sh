@@ -4,7 +4,7 @@
 #
 # CatWalkTests の AppStoreScreenshotTests (AppStoreScreenshots/) を macOS で実行し、
 # ImageRenderer で描いた PNG を出力ディレクトリに書き出してから、枚数・寸法・透過の無いことを検査する。
-# macOS アプリのテストのため、開発マシンでは実行せず CI (.github/workflows/app-store-screenshots.yml) で実行する。
+# 書き出しは macOS アプリのテストのため、開発マシンでは実行せず CI (.github/workflows/app-store-screenshots.yml) で実行する。
 # owner の知らない macOS アプリのビルド・実行を作業用の Mac で走らせないため (AGENTS.md「検証方法」)。
 #
 # 使い方:
