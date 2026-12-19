@@ -13,17 +13,14 @@
 
 ## 検証方法
 
-ビルド・ユニットテスト・simulator・ブラウザの動作確認は、このマシンで実行せず外部マシンに頼る。public repo のうちは GitHub Actions (CI) と simtunnel、private / internal に変わったら Devin (devin-macos-e2e skill) で行う。理由は開発マシンの負荷を避けるため (起票元: https://github.com/bannzai/IdeaMemo/issues/366 の立ち上げ指示)。
+ビルド・テスト・Simulator・macOS アプリをどのマシンで動かすかは、このリポジトリでは決めず、ユーザー設定 (`~/.claude/CLAUDE.md` と、verify skill `~/.claude/skills/verify/SKILL.md` の「実行場所の判定」、ios-simulator skill `~/.claude/skills/ios-simulator/SKILL.md` の Phase 1、macos-simtunnel skill `~/.claude/skills/macos-simtunnel/SKILL.md` の Phase 1) に従う。下は、このリポジトリに固有の入口だけを書く。
 
-- ビルドとユニットテスト: push して `.github/workflows/ci.yml` の結果で確認する (`gh pr checks <PR番号> --watch`、失敗は `gh run view <run ID> --log-failed`)。ローカルで `xcodebuild` / `make build-*` / `make test` を重ねて実行しない。ログを読む時は全文を warning / error で検査する (`tail` で切り詰めた判定をしない)
-- iOS の動作確認 (UI・挙動): `/ios-simulator` skill を起点にし、**特別な理由がない限り simtunnel (GitHub Actions macOS Runner 上のリモート iOS Simulator) で行う**。ローカル simulator (sim-boot) は既定にしない
-  - 手順: 検証対象のブランチを push してから `SIMTUNNEL_REPO=bannzai/cat-walk ~/ghq/github.com/bannzai/simtunnel/local/simtunnel up <セッション名> --ref <ブランチ> --wait` で起動する。caller workflow は `.github/workflows/simulator-session.yml`、セッション名は `cat-walk-<worktree 名>`。操作・スクリーンショットは `/ios-simulator` skill の `scripts/ios-wda.sh --session <セッション名>` で行う。確認が終わったら `SIMTUNNEL_REPO=bannzai/cat-walk ~/ghq/github.com/bannzai/simtunnel/local/simtunnel down <セッション名>` で閉じる (macOS runner の並列上限を CI と共有するため放置しない)
-  - repo が private / internal に変わった場合は、`/ios-simulator` skill Phase 1 の owner による分岐に従い Devin (devin-macos-e2e skill) を使う。このマシンのローカル simulator には倒さない
-  - simtunnel で検証できない場合 (Secrets 未登録・tailnet 未接続等) は、検証できない理由を報告し、確認をユーザー作業の一覧に回す
-- macOS の動作確認: `/macos-simtunnel` skill で GitHub Actions の macOS runner 上に起動し、WDA の screenshot で確認する (caller workflow は `.github/workflows/macos-app-session.yml`、`SIMTUNNEL_WORKFLOW=macos-app-session.yml`)。透明オーバーレイの猫が runner の screenshot に写ることを確認の基準にする
+- CI でビルドとユニットテストを確かめる時: push して `.github/workflows/ci.yml` の結果で確認する (`gh pr checks <PR番号> --watch`、失敗は `gh run view <run ID> --log-failed`)。ログを読む時は全文を warning / error で検査する (`tail` で切り詰めた判定をしない)
+- simtunnel (GitHub Actions の macOS runner 上のリモート iOS Simulator) を使う時: 検証対象のブランチを push してから `SIMTUNNEL_REPO=bannzai/cat-walk ~/ghq/github.com/bannzai/simtunnel/local/simtunnel up <セッション名> --ref <ブランチ> --wait` で起動する。caller workflow は `.github/workflows/simulator-session.yml`、セッション名は `cat-walk-<worktree 名>`。操作・スクリーンショットは `/ios-simulator` skill の `scripts/ios-wda.sh --session <セッション名>` で行う。確認が終わったら `SIMTUNNEL_REPO=bannzai/cat-walk ~/ghq/github.com/bannzai/simtunnel/local/simtunnel down <セッション名>` で閉じる (macOS runner の並列上限を CI と共有するため放置しない)
+- `/macos-simtunnel` skill (GitHub Actions の macOS runner 上の macOS アプリ) を使う時: caller workflow は `.github/workflows/macos-app-session.yml` (`SIMTUNNEL_WORKFLOW=macos-app-session.yml`)。WDA の screenshot で確認し、透明オーバーレイの猫が runner の screenshot に写ることを確認の基準にする
   - macOS target の Debug 構成は ad-hoc 署名 (`CODE_SIGN_IDENTITY = "-"`) のため、証明書の無い runner でもビルドできる。Release は自動署名のまま
-- watchOS の動作確認: simtunnel は watchOS simulator を扱わないため、CI のビルドと `CatWalkCore` のユニットテストまでを agent の検証範囲とする。実機・simulator での見た目の確認は「ユーザー作業の一覧」issue の確認のセクションへ回す (`~/.claude/documents/rules/defer-manual-verification-to-release.md`)
-- 引数なしの `make` は `macos` (Release ビルドを `/Applications/CatWalk.app` へ配置) で、人が手元で試す時の入口。agent は上の方針によりこのマシンで実行しない
+- watchOS の動作確認: simtunnel は watchOS simulator を扱わない。simtunnel で確かめる時は、ビルドと `CatWalkCore` のユニットテストまでを agent の検証範囲とし、実機・simulator での見た目の確認は「ユーザー作業の一覧」issue の確認のセクションへ回す (`~/.claude/documents/rules/defer-manual-verification-to-release.md`)
+- 手元で試す入口: 引数なしの `make` は `macos` (Release ビルドを `/Applications/CatWalk.app` へ配置)。`make ios` は `sim-boot` で起動した iOS Simulator にビルドして起動する
 
 <!-- ai-review-config begin -->
 <!--

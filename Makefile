@@ -75,5 +75,5 @@ macos-debug:
 	@echo "起動するには: open $(INSTALL_APP)"
 	@echo "Release に戻すには: make macos"
 
-# 引数なしの make で macos を実行する (人が手で動作確認するための入口。検査・テストは CI が行う)
+# 引数なしの make で macos を実行する (人が手で動作確認するための入口)
 .DEFAULT_GOAL := macos

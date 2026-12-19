@@ -4,7 +4,7 @@
 
 ## 書き出す
 
-開発マシンでは実行せず、GitHub Actions の `app-store-screenshots` workflow で書き出す (`CLAUDE.md`「検証方法」)。
+どのマシンで実行するかは `AGENTS.md` の「検証方法」に従う。GitHub Actions の `app-store-screenshots` workflow で書き出す時は次のとおり。
 
 ```sh
 gh workflow run app-store-screenshots.yml --ref <ブランチ>
